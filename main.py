@@ -1,6 +1,5 @@
 def main():
-    print("Hello from kaggleproject!")
-
+    print("Hello from SupportGuard!")
 
 if __name__ == "__main__":
     main()

@@ -7,10 +7,6 @@ from fastapi import FastAPI, HTTPException, Body
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-# Force Hugging Face Hub to offline mode to load models from local cache
-os.environ["HF_HUB_OFFLINE"] = "1"
-
-
 # Import Google GenAI SDK
 try:
     from google import genai
@@ -25,7 +21,7 @@ from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_community.embeddings.sentence_transformer import SentenceTransformerEmbeddings
 from langchain_community.vectorstores import Chroma
 
-app = FastAPI(title="Kaggle Multi-Agent Customer Support Portal")
+app = FastAPI(title="SupportGuard: Multi-Agent Customer Support Portal")
 
 # Global state
 ACTIVE_LLM_PROVIDER = "gemini" # Default to Gemini, Fallback to "demo-mock" if no key
@@ -110,7 +106,7 @@ class EmailReview(BaseModel):
         description="If approved is false, provide a fully corrected and revised customer response draft here. If approved is true, you can leave this null/None."
     )
 
-# Pre-rendered high-quality Demo replies to avoid crashing during Loom videos if no key is entered
+# Pre-rendered high-quality Demo replies to avoid crashing during demonstration if no key is entered
 DEMO_RESPONSES = {
     1: {
         "urgency": "Low",
@@ -162,7 +158,7 @@ def get_system_status():
     """Returns portal status and environment capabilities."""
     has_key = bool(os.environ.get("GEMINI_API_KEY"))
     return {
-        "has_llama_cpp": False, # Explicitly decommissioned per rubric constraints
+        "has_llama_cpp": False,
         "has_google_genai": HAS_GOOGLE_GENAI,
         "local_model_loaded": False,
         "vector_store_loaded": vectorstore_instance is not None,
@@ -181,19 +177,6 @@ def reset_emails():
     global customer_emails
     customer_emails = [dict(e) for e in DEFAULT_EMAILS]
     return customer_emails
-
-@app.post("/api/vectorstore/reset")
-def reset_vectorstore():
-    """Clears the in-memory vector database and deletes downloaded sample PDFs for resetting demonstrations."""
-    global vectorstore_instance
-    vectorstore_instance = None
-    if os.path.exists("sample.pdf"):
-        try:
-            os.remove("sample.pdf")
-        except Exception as e:
-            print(f"Error removing sample.pdf: {e}")
-    return {"status": "success", "message": "Vector store cleared and local sample PDF deleted."}
-
 
 class EmailCreate(BaseModel):
     sender: str
@@ -258,11 +241,9 @@ async def ingest_document(req: IngestRequest):
     try:
         if req.is_url:
             pdf_filename = "sample.pdf"
-            headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-            }
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await client.get(req.pdf_source, headers=headers, follow_redirects=True)
+            print(f"Downloading RAG Reference from URL: {req.pdf_source}")
+            async with httpx.AsyncClient() as client:
+                response = await client.get(req.pdf_source, follow_redirects=True)
                 if response.status_code != 200:
                     raise HTTPException(status_code=400, detail=f"Download failed. Code: {response.status_code}")
                 with open(pdf_filename, "wb") as f:
@@ -320,7 +301,7 @@ def set_provider(req: ProviderRequest):
             
         ACTIVE_LLM_PROVIDER = "gemini"
     else:
-        # Fallback to demo mockup mode (avoids empty key crashes during video recordings)
+        # Fallback to demo mockup mode
         ACTIVE_LLM_PROVIDER = "demo-mock"
         
     return {"status": "success", "active_provider": ACTIVE_LLM_PROVIDER}
@@ -331,23 +312,25 @@ def run_triage(subject: str, body: str, api_key: Optional[str] = None) -> Dict[s
     
     if ACTIVE_LLM_PROVIDER == "demo-mock" or not has_key:
         print("[Demo Mode] Running mock Triage Agent...")
-        # Resolve using keyword rules
         urgency = "Low"
         topic = "General Inquiry"
         
-        if "billing" in subject.lower() or "billing" in body.lower() or "charge" in body.lower():
+        sub_low = subject.lower()
+        body_low = body.lower()
+        
+        if "billing" in sub_low or "billing" in body_low or "charge" in body_low:
             urgency = "High"
             topic = "Billing Inquiry"
-        elif "password" in subject.lower() or "password" in body.lower():
+        elif "password" in sub_low or "password" in body_low:
             urgency = "Low"
             topic = "Password Reset"
-        elif "bug" in subject.lower() or "unable to log in" in body.lower():
+        elif "bug" in sub_low or "unable to log in" in body_low:
             urgency = "Medium"
             topic = "Bug Report"
-        elif "api" in subject.lower() or "500" in body.lower():
+        elif "api" in sub_low or "500" in body_low:
             urgency = "High"
             topic = "Technical Support"
-        elif "dark mode" in body.lower() or "feature" in subject.lower():
+        elif "dark mode" in body_low or "feature" in sub_low:
             urgency = "Low"
             topic = "Feature Request"
             
@@ -359,7 +342,7 @@ def run_triage(subject: str, body: str, api_key: Optional[str] = None) -> Dict[s
         raise ValueError("Google GenAI client failed to load. Check API Key.")
         
     prompt = (
-        "Analyze this customer support ticket. Asses priority and assign appropriate urgency and topic fields:\n\n"
+        "Analyze this customer support ticket. Assess priority and assign appropriate urgency and topic fields:\n\n"
         f"Subject: {subject}\n"
         f"Body: {body}"
     )
@@ -438,7 +421,7 @@ def draft_email_response(email_id: int, api_key_payload: Dict[str, Optional[str]
         
     email = customer_emails[email_idx]
     
-    # Force classify first
+    # Force classify first if missing
     if not email.get('urgency') or not email.get('topic'):
         try:
             res = run_triage(email['subject'], email['body'], api_key)
@@ -459,26 +442,24 @@ def draft_email_response(email_id: int, api_key_payload: Dict[str, Optional[str]
         email['draft'] = mock_data['draft']
         email['sources'] = mock_data['sources']
         
-        # Provide mock review details for demo
         email['review_status'] = "Approved"
-        email['review_feedback'] = "Critic Agent verified the response. Content aligns perfectly with standard troubleshooting guidelines. Tone is polite, professional, and helpful. No hallucinations detected."
+        email['review_feedback'] = "Critic Agent verified the response against support guidelines. Tone is polite and professional."
         email['review_history'] = [
             {
                 "original_draft": email['draft'],
                 "approved": True,
-                "feedback": "Draft matches instructions and holds factual consistency.",
+                "feedback": "Draft matches guidelines and maintains factual consistency.",
                 "final_draft": email['draft']
             }
         ]
         email['status'] = "Drafted & Audited"
         return email
         
-    # --- LIVE GEMINI 2.5 FLASH AGENT RETRIEVAL & GENERATION ---
+    # Live Gemini 2.5 Flash Agent Retrieval & Generation
     client = get_gemini_client(api_key)
     if not client:
         raise HTTPException(status_code=400, detail="Gemini client could not be initialized.")
         
-    # Local tool function inside app context (resolves relative scopes safely)
     def search_knowledge_base(query: str) -> str:
         """Searches the company vector database / support documentation for troubleshooting steps and instructions."""
         print(f"[Live Tool Call] Executing database search for query: '{query}'...")
@@ -499,7 +480,6 @@ def draft_email_response(email_id: int, api_key_payload: Dict[str, Optional[str]
     )
     
     try:
-        # Create an interactive Chat session with registered tools to let the SDK run automatic tool execution loop
         chat = client.chats.create(
             model="gemini-2.5-flash",
             config=types.GenerateContentConfig(
@@ -516,27 +496,24 @@ def draft_email_response(email_id: int, api_key_payload: Dict[str, Optional[str]
             f"Triaged Topic: {email['topic']}"
         )
         
-        # Trigger message transmission. The SDK automatically resolves any tool callbacks
         response = chat.send_message(user_prompt)
         initial_draft = response.text
         email['draft'] = initial_draft
         
-        # Extract RAG sources back-assembled for the UI display
         sources = []
         if vectorstore_instance is not None:
             try:
-                # Mirroring what the model would have fetched to display nicely in the dashboard
                 docs = vectorstore_instance.similarity_search(email['body'], k=2)
                 sources = [{
                     "source": os.path.basename(doc.metadata.get('source', 'sample.pdf')),
                     "page": doc.metadata.get('page', 0) + 1,
                     "content": doc.page_content[:300] + "..."
                 } for doc in docs]
-            except:
+            except Exception:
                 pass
         email['sources'] = sources
 
-        # --- LIVE AGENTIC CRITIQUE & SELF-CORRECTION LOOP (REVIEWER AGENT) ---
+        # Critic Agent Loop (Self-Correction)
         print("[Reviewer Agent] Triggering live response audit & validation...")
         sources_text = ""
         if sources:
@@ -574,7 +551,7 @@ def draft_email_response(email_id: int, api_key_payload: Dict[str, Optional[str]
         revised_draft_text = review_data.get('revised_draft')
 
         if not is_approved and revised_draft_text:
-            print(f"[Self-Correction] Critic flagged draft. Corrected version applied.")
+            print("[Self-Correction] Critic flagged draft. Corrected version applied.")
             email['draft'] = revised_draft_text
             email['review_status'] = "Self-Corrected & Approved"
         else:
@@ -602,7 +579,7 @@ class ApproveRequest(BaseModel):
 
 @app.post("/api/emails/{email_id}/approve")
 def approve_email_draft(email_id: int, payload: ApproveRequest):
-    """Enables Human-In-The-Loop support admins to edit and approve drafts, sending final results."""
+    """Enables support admins to edit and approve drafts, marking them dispatched."""
     email_idx = -1
     for i, e in enumerate(customer_emails):
         if e['id'] == email_id:

@@ -1,0 +1,21 @@
+id,subject,expected_topic,predicted_topic,topic_match,expected_urgency,predicted_urgency,urgency_match,latency_seconds
+1,Password Reset Link Expired,Password Reset,Password Reset,True,Low,Low,True,0.0
+2,Forgot Master Password,Password Reset,Password Reset,True,Low,Low,True,0.0
+3,URGENT: Billed $199 twice for Annual Subscription,Billing Inquiry,Billing Inquiry,True,High,High,True,0.0
+4,Dispute on unauthorized add-on fee,Billing Inquiry,General Inquiry,False,High,Low,False,0.0
+5,Need VAT receipt for tax accounting,Billing Inquiry,General Inquiry,False,Low,Low,True,0.0
+6,Bug: Dashboard infinite loop after clicking Reports,Bug Report,Bug Report,True,Medium,Medium,True,0.0
+7,Login button unresponsive on mobile Safari,Bug Report,General Inquiry,False,Medium,Low,False,0.0
+8,Crash when exporting large CSV dataset,Bug Report,General Inquiry,False,Medium,Low,False,0.0
+9,API 500 Error on /api/v1/webhooks,Technical Support,Technical Support,True,High,High,True,0.0
+10,TLS Handshake failure connecting to ingest endpoint,Technical Support,General Inquiry,False,High,Low,False,0.0
+11,SDK Python rate limit handling question,Technical Support,General Inquiry,False,Medium,Low,False,0.0
+12,Feature Request: Dark Mode Theme,Feature Request,Feature Request,True,Low,Low,True,0.0
+13,Request for SSO support via Okta / SAML,Feature Request,General Inquiry,False,Low,Low,True,0.0
+14,Export charts to SVG format,Feature Request,General Inquiry,False,Low,Low,True,0.0
+15,General question on data retention policy,General Inquiry,General Inquiry,True,Informational,Low,False,0.0
+16,Holiday support desk operating hours,General Inquiry,General Inquiry,True,Informational,Low,False,0.0
+17,"CRITICAL: Production cluster down, users getting 502",Technical Support,General Inquiry,False,High,Low,False,0.0
+18,"Card expired, how to update payment method",Billing Inquiry,Billing Inquiry,True,Low,High,False,0.0
+19,Feature suggestion: Slack alert notifications,Feature Request,Feature Request,True,Low,Low,True,0.0
+20,Typo in API documentation page 14,General Inquiry,Technical Support,False,Informational,High,False,0.0

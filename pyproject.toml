@@ -1,7 +1,7 @@
 [project]
 name = "kaggleproject"
 version = "0.1.0"
-description = "Agentic AI Customer Support Project with a premium web UI and local/cloud LLM support."
+description = "SupportGuard: Multi-Agent Customer Support Engine with Critic Self-Correction & RAG."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

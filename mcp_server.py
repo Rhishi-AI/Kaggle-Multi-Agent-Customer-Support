@@ -4,18 +4,17 @@ from typing import Optional
 from mcp.server.fastmcp import FastMCP
 
 # Create the FastMCP server
-# FastMCP automatically handles the JSON-RPC communication over standard input/output (stdio)
+# FastMCP handles JSON-RPC communication over standard input/output (stdio)
 mcp = FastMCP("SupportKnowledgeBase")
 
 @mcp.tool()
 def search_support_documents(query: str) -> str:
-    """Searches the company customer support knowledge base vector database (ChromaDB) for troubleshooting guides, manuals, and standard procedures."""
+    """Searches the company customer support knowledge base for troubleshooting guides, manuals, and procedures."""
     print(f"[MCP Server Tool Call] Searching for: '{query}'", file=sys.stderr)
     
     q_low = query.lower()
     results = []
     
-    # Standalone mock dataset that mirrors the ChromaDB RAG corpus for robust demonstration
     if "password" in q_low or "reset" in q_low:
         results.append(
             "[Source: user_manual.pdf, Page 2]\n"
@@ -52,5 +51,4 @@ def search_support_documents(query: str) -> str:
 
 if __name__ == "__main__":
     # Runs the MCP server on stdio.
-    # This server can be registered in Claude Desktop, Cursor, or Antigravity!
     mcp.run()

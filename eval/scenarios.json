@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "subject": "Password Reset Link Expired",
+    "body": "I requested a password reset link 30 minutes ago, but when I click it says the token has expired. Can someone help reset my access?",
+    "expected_topic": "Password Reset",
+    "expected_urgency": "Low"
+  },
+  {
+    "id": 2,
+    "subject": "Forgot Master Password",
+    "body": "I cannot access my team workspace because I forgot my credentials. Username is dev_lead_99.",
+    "expected_topic": "Password Reset",
+    "expected_urgency": "Low"
+  },
+  {
+    "id": 3,
+    "subject": "URGENT: Billed $199 twice for Annual Subscription",
+    "body": "I saw two pending charges of $199 on invoice #INV-88912 from this morning. Please reverse the duplicate charge immediately.",
+    "expected_topic": "Billing Inquiry",
+    "expected_urgency": "High"
+  },
+  {
+    "id": 4,
+    "subject": "Dispute on unauthorized add-on fee",
+    "body": "There is a $15 fee for extra seats that our company never requested. Account ID: ACC-4910.",
+    "expected_topic": "Billing Inquiry",
+    "expected_urgency": "High"
+  },
+  {
+    "id": 5,
+    "subject": "Need VAT receipt for tax accounting",
+    "body": "Could our finance department receive an updated tax invoice with our European VAT number included?",
+    "expected_topic": "Billing Inquiry",
+    "expected_urgency": "Low"
+  },
+  {
+    "id": 6,
+    "subject": "Bug: Dashboard infinite loop after clicking Reports",
+    "body": "Whenever I click on Analytics -> Reports tab, the entire page enters an infinite loading spinner on Chrome v125.",
+    "expected_topic": "Bug Report",
+    "expected_urgency": "Medium"
+  },
+  {
+    "id": 7,
+    "subject": "Login button unresponsive on mobile Safari",
+    "body": "Tapping 'Sign In' on iOS Safari 17.4 does nothing. No network request is dispatched in Safari web inspector.",
+    "expected_topic": "Bug Report",
+    "expected_urgency": "Medium"
+  },
+  {
+    "id": 8,
+    "subject": "Crash when exporting large CSV dataset",
+    "body": "Exporting 50,000 rows throws an unhandled React runtime error: Out of memory buffer.",
+    "expected_topic": "Bug Report",
+    "expected_urgency": "Medium"
+  },
+  {
+    "id": 9,
+    "subject": "API 500 Error on /api/v1/webhooks",
+    "body": "Our production server is failing to register webhook listeners. The server returns HTTP 500 with message Internal Server Error.",
+    "expected_topic": "Technical Support",
+    "expected_urgency": "High"
+  },
+  {
+    "id": 10,
+    "subject": "TLS Handshake failure connecting to ingest endpoint",
+    "body": "Our proxy servers report SSL/TLS handshake timeout when attempting to push events to https://ingest.service.io.",
+    "expected_topic": "Technical Support",
+    "expected_urgency": "High"
+  },
+  {
+    "id": 11,
+    "subject": "SDK Python rate limit handling question",
+    "body": "How do we configure automatic backoff and retry in the official Python SDK client when hitting 429 limits?",
+    "expected_topic": "Technical Support",
+    "expected_urgency": "Medium"
+  },
+  {
+    "id": 12,
+    "subject": "Feature Request: Dark Mode Theme",
+    "body": "Our night-shift engineers would love an OLED black or dark grey theme option in the web console.",
+    "expected_topic": "Feature Request",
+    "expected_urgency": "Low"
+  },
+  {
+    "id": 13,
+    "subject": "Request for SSO support via Okta / SAML",
+    "body": "Does your enterprise roadmap support SAML 2.0 or Okta identity provider integration?",
+    "expected_topic": "Feature Request",
+    "expected_urgency": "Low"
+  },
+  {
+    "id": 14,
+    "subject": "Export charts to SVG format",
+    "body": "Currently charts only download as PNG. Can you please add vector SVG download support for pitch decks?",
+    "expected_topic": "Feature Request",
+    "expected_urgency": "Low"
+  },
+  {
+    "id": 15,
+    "subject": "General question on data retention policy",
+    "body": "Where in the security compliance documentation can I read about how long telemetry logs are preserved?",
+    "expected_topic": "General Inquiry",
+    "expected_urgency": "Informational"
+  },
+  {
+    "id": 16,
+    "subject": "Holiday support desk operating hours",
+    "body": "Will support engineers be available during the upcoming federal holiday for priority tickets?",
+    "expected_topic": "General Inquiry",
+    "expected_urgency": "Informational"
+  },
+  {
+    "id": 17,
+    "subject": "CRITICAL: Production cluster down, users getting 502",
+    "body": "Our entire production customer portal is throwing 502 Bad Gateway. We need an on-call engineer immediately.",
+    "expected_topic": "Technical Support",
+    "expected_urgency": "High"
+  },
+  {
+    "id": 18,
+    "subject": "Card expired, how to update payment method",
+    "body": "Our business credit card expired last month. Where in the billing dashboard can I input our new corporate card?",
+    "expected_topic": "Billing Inquiry",
+    "expected_urgency": "Low"
+  },
+  {
+    "id": 19,
+    "subject": "Feature suggestion: Slack alert notifications",
+    "body": "We would like to route high severity notifications directly into our #ops Slack channel via webhook.",
+    "expected_topic": "Feature Request",
+    "expected_urgency": "Low"
+  },
+  {
+    "id": 20,
+    "subject": "Typo in API documentation page 14",
+    "body": "Found a small grammatical typo on the pagination docs under parameter 'page_size'. Just wanted to give a heads up.",
+    "expected_topic": "General Inquiry",
+    "expected_urgency": "Informational"
+  }
+]
